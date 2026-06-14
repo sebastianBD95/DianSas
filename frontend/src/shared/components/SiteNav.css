@@ -1,0 +1,26 @@
+header.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; transition: background .4s var(--ease), border-color .4s, backdrop-filter .4s; border-bottom: 1px solid transparent; }
+header.nav.solid { background: rgba(10,28,19,.82); backdrop-filter: blur(14px) saturate(140%); border-bottom-color: rgba(237,231,215,.1); }
+.nav-inner { display: flex; align-items: center; justify-content: space-between; height: 74px; }
+.logo { font-family: var(--font-display); font-weight: 700; font-size: 26px; color: var(--on-dark); letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+.logo .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); display: inline-block; margin-bottom: 14px; }
+.nav-links { display: flex; gap: 34px; align-items: center; }
+.nav-links a { font-size: 14.5px; font-weight: 500; color: var(--on-dark-muted); transition: color .2s; }
+.nav-links a:hover, .nav-links a.active { color: var(--on-dark); }
+.nav-links a.active { color: var(--gold); }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.nav-right .btn { padding: 11px 20px; font-size: 14px; }
+.nav-login { font-size: 14.5px; font-weight: 500; color: var(--on-dark-muted); }
+.nav-login:hover { color: var(--on-dark); }
+.burger { display: none; flex-direction: column; gap: 5px; background: none; border: 0; cursor: pointer; padding: 8px; }
+.burger span { width: 22px; height: 2px; background: var(--on-dark); border-radius: 2px; }
+.mobile-menu { display: none; }
+
+@media (max-width: 760px) {
+  .nav-links, .nav-login { display: none; }
+  .burger { display: flex; }
+  .mobile-menu { display: block; position: fixed; top: 74px; left: 0; right: 0; z-index: 99; background: var(--ink-2); border-bottom: 1px solid rgba(237,231,215,.12); padding: 18px 28px 26px; transform: translateY(-130%); transition: transform .4s var(--ease); }
+  .mobile-menu.show { transform: translateY(0); }
+  .mobile-menu a { display: block; padding: 13px 0; font-size: 16px; color: var(--on-dark); border-bottom: 1px solid rgba(237,231,215,.08); }
+  .mobile-menu .btn { width: 100%; margin-top: 18px; }
+  .wrap { padding: 0 20px; }
+}
