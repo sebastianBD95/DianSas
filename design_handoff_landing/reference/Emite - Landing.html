@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Emite · Factura electrónica DIAN sin complicaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0A1C13;
+    --ink-2: #0D2419;
+    --green: #0D4A2F;
+    --green-600: #11603C;
+    --green-700: #0E4E31;
+    --gold: #E6B23C;
+    --gold-soft: #F0CB73;
+    --cream: #F6F1E6;
+    --paper: #FBF8F0;
+    --paper-2: #F1EADB;
+    --line: #E3DBC8;
+    --text: #1A2620;
+    --text-muted: #5C6B62;
+    --on-dark: #EDE7D7;
+    --on-dark-muted: #9DB0A4;
+    --radius: 16px;
+    --radius-lg: 24px;
+    --maxw: 1200px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --font-display: 'Spectral', Georgia, serif;
+    --font-sans: 'Hanken Grotesk', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--text);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--gold); color: var(--ink); }
+
+  a { color: inherit; text-decoration: none; }
+
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--green);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px; height: 1px;
+    background: var(--gold);
+  }
+
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.04; letter-spacing: -0.01em; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    font-family: var(--font-sans);
+    font-weight: 600; font-size: 15px;
+    padding: 14px 24px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform .25s var(--ease), background .25s var(--ease), box-shadow .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--gold); color: #2B1E04; box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 8px 24px -10px rgba(230,178,60,.7); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 14px 30px -10px rgba(230,178,60,.85); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-green:hover { transform: translateY(-2px); background: var(--green-600); }
+  .btn-ghost-dark { background: transparent; color: var(--on-dark); border-color: rgba(237,231,215,.28); }
+  .btn-ghost-dark:hover { border-color: var(--gold); color: #fff; background: rgba(237,231,215,.04); }
+  .btn-ghost { background: transparent; color: var(--green); border-color: rgba(13,74,47,.3); }
+  .btn-ghost:hover { background: rgba(13,74,47,.05); border-color: var(--green); }
+
+  /* ---------- Reveal animation ---------- */
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ============ NAVBAR ============ */
+  header.nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    transition: background .4s var(--ease), border-color .4s var(--ease), backdrop-filter .4s var(--ease);
+    border-bottom: 1px solid transparent;
+  }
+  header.nav.solid {
+    background: rgba(10,28,19,.82);
+    backdrop-filter: blur(14px) saturate(140%);
+    border-bottom-color: rgba(237,231,215,.1);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 74px; }
+  .logo { font-family: var(--font-display); font-weight: 700; font-size: 26px; color: var(--on-dark); letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+  .logo .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); display: inline-block; margin-bottom: 14px; }
+  .nav-links { display: flex; gap: 34px; align-items: center; }
+  .nav-links a { font-size: 14.5px; font-weight: 500; color: var(--on-dark-muted); transition: color .2s; }
+  .nav-links a:hover { color: var(--on-dark); }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .nav-right .btn { padding: 11px 20px; font-size: 14px; }
+  .nav-login { font-size: 14.5px; font-weight: 500; color: var(--on-dark-muted); }
+  .nav-login:hover { color: var(--on-dark); }
+  .burger { display: none; flex-direction: column; gap: 5px; background: none; border: 0; cursor: pointer; padding: 8px; }
+  .burger span { width: 22px; height: 2px; background: var(--on-dark); border-radius: 2px; transition: .3s; }
+  .mobile-menu { display: none; }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative;
+    background: var(--ink);
+    color: var(--on-dark);
+    padding: 150px 0 70px;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: .045; pointer-events: none; mix-blend-mode: overlay;
+  }
+  .hero::after {
+    content: "";
+    position: absolute; top: -20%; right: -10%;
+    width: 720px; height: 720px;
+    background: radial-gradient(circle, rgba(17,96,60,.55), transparent 62%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 9px;
+    border: 1px solid rgba(230,178,60,.4);
+    background: rgba(230,178,60,.08);
+    color: var(--gold-soft);
+    padding: 7px 15px; border-radius: 999px;
+    font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.07em;
+    margin-bottom: 30px;
+  }
+  .badge .chk { width: 15px; height: 15px; border-radius: 50%; background: var(--gold); color: var(--ink); display: grid; place-items: center; font-size: 10px; font-weight: 700; }
+  .hero h1 {
+    font-size: clamp(44px, 6.4vw, 78px);
+    color: #fff; letter-spacing: -0.025em; line-height: 0.98;
+  }
+  .hero h1 .accent { font-style: italic; color: var(--gold); font-weight: 600; }
+  .hero-sub {
+    font-size: clamp(17px, 1.5vw, 20px);
+    color: var(--on-dark-muted);
+    max-width: 520px; margin: 26px 0 36px;
+    line-height: 1.55;
+  }
+  .hero-ctas { display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero-note { margin-top: 20px; font-size: 13px; color: var(--on-dark-muted); display: flex; align-items: center; gap: 8px; }
+  .hero-note b { color: var(--on-dark); font-weight: 600; }
+
+  /* dashboard mock */
+  .mock {
+    position: relative;
+    background: #FCFAF4;
+    border-radius: 18px;
+    box-shadow: 0 40px 80px -30px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06);
+    color: var(--text);
+    transform: perspective(1600px) rotateY(-9deg) rotateX(3deg);
+    transform-origin: center;
+  }
+  .mock-bar { display: flex; align-items: center; gap: 7px; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+  .mock-bar .d { width: 10px; height: 10px; border-radius: 50%; background: #D8D0BD; }
+  .mock-bar .url { margin-left: 12px; font-family: var(--font-mono); font-size: 11px; color: #9A917D; }
+  .mock-body { padding: 20px 22px 24px; }
+  .mock-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+  .mock-top .ttl { font-family: var(--font-display); font-size: 19px; font-weight: 700; }
+  .mock-status { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; padding: 5px 10px; border-radius: 999px; background: rgba(13,74,47,.1); color: var(--green); display: inline-flex; gap: 6px; align-items: center; }
+  .mock-status .led { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(13,74,47,.18); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+  .mock-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin-bottom: 18px; }
+  .mock-meta .k { font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #A39A85; }
+  .mock-meta .v { font-size: 14px; font-weight: 600; margin-top: 2px; }
+  .mock-lines { border-top: 1px dashed var(--line); padding-top: 14px; }
+  .mock-row { display: flex; justify-content: space-between; font-size: 13px; padding: 7px 0; }
+  .mock-row .desc { color: var(--text-muted); }
+  .mock-total { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .mock-total .lbl { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #A39A85; }
+  .mock-total .amt { font-family: var(--font-display); font-size: 26px; font-weight: 700; }
+  .cufe { margin-top: 14px; font-family: var(--font-mono); font-size: 9.5px; color: #B3AB97; word-break: break-all; background: var(--paper-2); padding: 8px 10px; border-radius: 8px; }
+  .mock-float {
+    position: absolute; bottom: -22px; left: -26px;
+    background: var(--ink); color: var(--on-dark);
+    border-radius: 12px; padding: 12px 16px;
+    display: flex; align-items: center; gap: 11px;
+    box-shadow: 0 20px 40px -16px rgba(0,0,0,.55);
+    border: 1px solid rgba(237,231,215,.1);
+  }
+  .mock-float .ic { width: 30px; height: 30px; border-radius: 8px; background: var(--green); display: grid; place-items: center; }
+  .mock-float .txt small { display: block; font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; color: var(--on-dark-muted); }
+  .mock-float .txt b { font-size: 13px; }
+
+  /* stat bar */
+  .statbar {
+    position: relative; z-index: 2;
+    margin-top: 72px; padding-top: 34px;
+    border-top: 1px solid rgba(237,231,215,.12);
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+  }
+  .stat .num { font-family: var(--font-display); font-size: clamp(30px, 3.4vw, 42px); font-weight: 700; color: #fff; line-height: 1; }
+  .stat .num .suf { color: var(--gold); }
+  .stat .lbl { font-size: 13px; color: var(--on-dark-muted); margin-top: 8px; }
+
+  /* ============ LOGOS ============ */
+  .logos { background: var(--paper); padding: 56px 0 12px; }
+  .logos .lbl { text-align: center; font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 30px; }
+  .logo-row { display: flex; align-items: center; justify-content: space-between; gap: 34px; flex-wrap: wrap; opacity: .82; }
+  .logo-row svg { height: 30px; flex: 1 1 auto; max-width: 170px; }
+  .logo-row .brand { display: flex; align-items: center; gap: 10px; color: var(--green); }
+  .logo-row .brand span { font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: -.01em; white-space: nowrap; }
+
+  /* ============ SECTION shells ============ */
+  section.block { padding: 110px 0; }
+  .sec-head { max-width: 660px; margin-bottom: 56px; }
+  .sec-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+  .sec-head h2 { font-size: clamp(32px, 4vw, 50px); margin-top: 18px; color: var(--ink); }
+  .sec-head p { font-size: 18px; color: var(--text-muted); margin-top: 18px; line-height: 1.55; }
+  .sec-head.center .eyebrow { justify-content: center; }
+  .sec-head.center .eyebrow::after { content: ""; width: 22px; height: 1px; background: var(--gold); }
+
+  /* ============ FEATURES ============ */
+  .features { background: var(--cream); }
+  .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .feat-card {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: var(--radius-lg); padding: 34px 30px;
+    transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease);
+  }
+  .feat-card:hover { transform: translateY(-6px); box-shadow: 0 30px 50px -28px rgba(13,74,47,.4); border-color: var(--green); }
+  .feat-ic { width: 54px; height: 54px; border-radius: 14px; background: var(--ink); display: grid; place-items: center; margin-bottom: 24px; }
+  .feat-ic svg { width: 26px; height: 26px; stroke: var(--gold); }
+  .feat-card h3 { font-size: 23px; margin-bottom: 12px; color: var(--ink); }
+  .feat-card p { color: var(--text-muted); font-size: 15px; }
+  .feat-tag { display: inline-block; margin-top: 18px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; color: var(--green); background: rgba(13,74,47,.07); padding: 5px 11px; border-radius: 999px; }
+
+  /* ============ STEPS ============ */
+  .steps { background: var(--paper); }
+  .step-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; position: relative; }
+  .step {
+    padding: 0 34px; position: relative;
+  }
+  .step:not(:last-child)::after {
+    content: ""; position: absolute; top: 28px; right: -10px; width: 20px; height: 20px;
+    border-top: 2px solid var(--gold); border-right: 2px solid var(--gold);
+    transform: rotate(45deg);
+  }
+  .step-num {
+    width: 56px; height: 56px; border-radius: 50%;
+    border: 1.5px solid var(--green);
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--green);
+    margin-bottom: 24px; background: var(--cream);
+  }
+  .step h3 { font-size: 21px; color: var(--ink); margin-bottom: 10px; }
+  .step p { color: var(--text-muted); font-size: 15px; }
+  .step .time { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .06em; color: var(--gold); background: var(--ink); padding: 6px 12px; border-radius: 999px; }
+
+  /* ============ PRICING ============ */
+  .pricing { background: var(--ink); color: var(--on-dark); }
+  .pricing .sec-head h2 { color: #fff; }
+  .pricing .sec-head p { color: var(--on-dark-muted); }
+  .pricing .eyebrow { color: var(--gold); }
+  .toggle-wrap { display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 50px; }
+  .toggle-wrap span { font-size: 14.5px; font-weight: 500; color: var(--on-dark-muted); transition: color .3s; }
+  .toggle-wrap span.active { color: #fff; }
+  .toggle { width: 56px; height: 30px; border-radius: 999px; background: var(--green); border: 1px solid rgba(237,231,215,.2); cursor: pointer; position: relative; transition: background .3s; }
+  .toggle .knob { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); transition: transform .35s var(--ease); }
+  .toggle.annual .knob { transform: translateX(26px); }
+  .save-tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; color: var(--ink); background: var(--gold); padding: 3px 9px; border-radius: 999px; }
+  .price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: start; }
+  .plan {
+    background: var(--ink-2); border: 1px solid rgba(237,231,215,.12);
+    border-radius: var(--radius-lg); padding: 34px 30px;
+    transition: transform .4s var(--ease), border-color .4s var(--ease), box-shadow .4s var(--ease);
+  }
+  .plan:hover { transform: translateY(-6px); border-color: rgba(230,178,60,.5); }
+  .plan.featured {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, rgba(230,178,60,.07), var(--ink-2) 40%);
+    box-shadow: 0 40px 70px -34px rgba(230,178,60,.4);
+    position: relative;
+  }
+  .plan.featured .pop {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: var(--ink);
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600;
+    padding: 5px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .plan .pname { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .plan .pdesc { font-size: 13.5px; color: var(--on-dark-muted); min-height: 38px; }
+  .plan .pprice { display: flex; align-items: baseline; gap: 4px; margin: 20px 0 4px; }
+  .plan .pprice .cur { font-size: 18px; color: var(--on-dark); font-weight: 600; }
+  .plan .pprice .val { font-family: var(--font-display); font-size: 46px; font-weight: 700; color: #fff; line-height: 1; }
+  .plan .pprice .per { font-size: 14px; color: var(--on-dark-muted); }
+  .plan .pbill { font-family: var(--font-mono); font-size: 11px; color: var(--on-dark-muted); letter-spacing: .04em; min-height: 16px; margin-bottom: 22px; }
+  .plan .btn { width: 100%; }
+  .plan ul { list-style: none; margin-top: 26px; display: flex; flex-direction: column; gap: 13px; }
+  .plan li { display: flex; gap: 11px; align-items: flex-start; font-size: 14.5px; color: var(--on-dark); }
+  .plan li svg { width: 17px; height: 17px; flex-shrink: 0; margin-top: 3px; stroke: var(--gold); }
+
+  /* ============ TESTIMONIALS ============ */
+  .testi { background: var(--cream); }
+  .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .tcard { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 32px 30px; display: flex; flex-direction: column; }
+  .tcard .quote-mark { font-family: var(--font-display); font-size: 60px; line-height: .5; color: var(--gold); height: 30px; }
+  .tcard p { font-size: 16.5px; color: var(--text); line-height: 1.55; margin: 10px 0 26px; font-family: var(--font-display); font-style: italic; flex: 1; }
+  .tcard .who { display: flex; align-items: center; gap: 14px; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--green); color: var(--gold-soft); display: grid; place-items: center; font-weight: 600; font-size: 15px; font-family: var(--font-mono); }
+  .tcard .who .nm { font-weight: 600; font-size: 15px; color: var(--ink); }
+  .tcard .who .rl { font-size: 13px; color: var(--text-muted); }
+
+  /* ============ FAQ ============ */
+  .faq { background: var(--paper); }
+  .faq-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 56px; align-items: start; }
+  .faq-list { border-top: 1px solid var(--line); }
+  .faq-item { border-bottom: 1px solid var(--line); }
+  .faq-q { width: 100%; background: none; border: 0; cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 4px; font-family: var(--font-sans); font-size: 18px; font-weight: 600; color: var(--ink); }
+  .faq-q .ico { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--green); display: grid; place-items: center; position: relative; transition: background .3s, border-color .3s; }
+  .faq-q .ico::before, .faq-q .ico::after { content: ""; position: absolute; background: var(--green); transition: transform .3s var(--ease), background .3s; }
+  .faq-q .ico::before { width: 11px; height: 1.8px; }
+  .faq-q .ico::after { width: 1.8px; height: 11px; }
+  .faq-item.open .faq-q .ico { background: var(--green); border-color: var(--green); }
+  .faq-item.open .faq-q .ico::before, .faq-item.open .faq-q .ico::after { background: var(--gold); }
+  .faq-item.open .faq-q .ico::after { transform: scaleY(0); }
+  .faq-a { overflow: hidden; max-height: 0; transition: max-height .45s var(--ease); }
+  .faq-a p { padding: 0 4px 26px; color: var(--text-muted); font-size: 15.5px; max-width: 90%; }
+
+  /* ============ FINAL CTA ============ */
+  .final { background: var(--green); color: #fff; text-align: center; position: relative; overflow: hidden; }
+  .final::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: .06; mix-blend-mode: overlay;
+  }
+  .final-inner { position: relative; z-index: 2; max-width: 760px; margin: 0 auto; }
+  .final h2 { font-size: clamp(36px, 5vw, 60px); color: #fff; letter-spacing: -0.02em; }
+  .final h2 .accent { font-style: italic; color: var(--gold-soft); }
+  .final p { font-size: 18px; color: rgba(255,255,255,.78); margin: 22px 0 36px; }
+  .final .btn-primary { padding: 17px 34px; font-size: 16px; }
+  .final-note { margin-top: 18px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; color: rgba(255,255,255,.62); }
+
+  /* ============ FOOTER ============ */
+  footer { background: var(--ink); color: var(--on-dark-muted); padding: 72px 0 36px; }
+  .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; padding-bottom: 48px; border-bottom: 1px solid rgba(237,231,215,.1); }
+  .foot-brand .logo { margin-bottom: 16px; }
+  .foot-brand p { font-size: 14.5px; max-width: 270px; line-height: 1.6; }
+  .foot-col h4 { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--on-dark); margin-bottom: 18px; font-weight: 500; }
+  .foot-col a { display: block; font-size: 14.5px; margin-bottom: 12px; transition: color .2s; }
+  .foot-col a:hover { color: var(--gold); }
+  .foot-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 28px; gap: 20px; flex-wrap: wrap; }
+  .foot-bottom .made { font-size: 13.5px; }
+  .socials { display: flex; gap: 12px; }
+  .socials a { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(237,231,215,.18); display: grid; place-items: center; transition: .25s; }
+  .socials a:hover { border-color: var(--gold); background: rgba(230,178,60,.08); }
+  .socials svg { width: 16px; height: 16px; fill: var(--on-dark-muted); transition: fill .25s; }
+  .socials a:hover svg { fill: var(--gold); }
+  .copy { font-size: 13px; }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 980px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 60px; }
+    .mock { transform: none; max-width: 460px; margin: 0 auto; }
+    .mock-float { left: 0; }
+    .feat-grid, .price-grid, .testi-grid { grid-template-columns: 1fr; }
+    .step-grid { grid-template-columns: 1fr; gap: 44px; }
+    .step:not(:last-child)::after { display: none; }
+    .faq-grid { grid-template-columns: 1fr; gap: 32px; }
+    .foot-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .plan.featured { transform: none; }
+  }
+  @media (max-width: 760px) {
+    .nav-links, .nav-login { display: none; }
+    .burger { display: flex; }
+    .mobile-menu { display: block; position: fixed; top: 74px; left: 0; right: 0; z-index: 99; background: var(--ink-2); border-bottom: 1px solid rgba(237,231,215,.12); padding: 18px 28px 26px; transform: translateY(-130%); transition: transform .4s var(--ease); }
+    .mobile-menu.show { transform: translateY(0); }
+    .mobile-menu a { display: block; padding: 13px 0; font-size: 16px; color: var(--on-dark); border-bottom: 1px solid rgba(237,231,215,.08); }
+    .mobile-menu .btn { width: 100%; margin-top: 18px; }
+    .statbar { grid-template-columns: 1fr 1fr; gap: 30px 20px; }
+    section.block { padding: 80px 0; }
+    .hero { padding: 120px 0 60px; }
+    .wrap { padding: 0 20px; }
+    .foot-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 420px) {
+    .foot-grid { grid-template-columns: 1fr; }
+    .logo-row { justify-content: center; gap: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a href="#" class="logo">Emite<span class="dot"></span></a>
+    <nav class="nav-links">
+      <a href="#features">Características</a>
+      <a href="Emite - Precios.html">Precios</a>
+      <a href="#steps">Cómo funciona</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-right">
+      <a href="Emite - Login.html" class="nav-login">Iniciar sesión</a>
+      <a href="Emite - Login.html" class="btn btn-primary">Empezar gratis</a>
+      <button class="burger" id="burger" aria-label="Menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#features">Características</a>
+  <a href="Emite - Precios.html">Precios</a>
+  <a href="#steps">Cómo funciona</a>
+  <a href="#faq">FAQ</a>
+  <a href="#" class="btn btn-primary">Empezar gratis</a>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="badge reveal"><span class="chk">✓</span> Proveedor Tecnológico habilitado por DIAN</div>
+        <h1 class="reveal">Factura electrónica.<br /><span class="accent">Sin el dolor.</span></h1>
+        <p class="hero-sub reveal">Emite facturas válidas ante la DIAN en segundos, desde una interfaz limpia. Sin tecnicismos, sin sorpresas. Desde $49.000 al mes.</p>
+        <div class="hero-ctas reveal">
+          <a href="Emite - Login.html" class="btn btn-primary">Crear cuenta gratis →</a>
+          <a href="#steps" class="btn btn-ghost-dark">Ver cómo funciona</a>
+        </div>
+        <div class="hero-note reveal"><b>14 días gratis.</b> Sin tarjeta de crédito.</div>
+      </div>
+
+      <!-- dashboard mock -->
+      <div class="hero-mock reveal">
+        <div class="mock">
+          <div class="mock-bar">
+            <span class="d"></span><span class="d"></span><span class="d"></span>
+            <span class="url">app.emite.co/facturas/FE-1042</span>
+          </div>
+          <div class="mock-body">
+            <div class="mock-top">
+              <div>
+                <div class="ttl">Factura FE-1042</div>
+                <div class="mono" style="color:#A39A85;margin-top:4px;">Emitida · 28 may 2026</div>
+              </div>
+              <span class="mock-status"><span class="led"></span>Aceptada DIAN</span>
+            </div>
+            <div class="mock-meta">
+              <div><div class="k">Cliente</div><div class="v">Café del Andén S.A.S</div></div>
+              <div><div class="k">NIT</div><div class="v">901.455.302-1</div></div>
+              <div><div class="k">Forma de pago</div><div class="v">Transferencia</div></div>
+              <div><div class="k">Vence</div><div class="v">12 jun 2026</div></div>
+            </div>
+            <div class="mock-lines">
+              <div class="mock-row"><span class="desc">Plan de hosting · mensual</span><span>$210.000</span></div>
+              <div class="mock-row"><span class="desc">Diseño de identidad</span><span>$640.000</span></div>
+              <div class="mock-row"><span class="desc">IVA (19%)</span><span>$161.500</span></div>
+            </div>
+            <div class="mock-total">
+              <span class="lbl">Total</span>
+              <span class="amt">$1.011.500</span>
+            </div>
+            <div class="cufe">CUFE 8f3a2c91d4e7…b09f · XML UBL 2.1 firmado · entregado a contacto@cafedelanden.co</div>
+          </div>
+        </div>
+        <div class="mock-float">
+          <span class="ic">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E6B23C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+          <span class="txt"><small>ENVIADA A DIAN</small><b>en 1,8 segundos</b></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- stat bar -->
+    <div class="statbar">
+      <div class="stat reveal"><div class="num" data-count="12400" data-suffix="+">0</div><div class="lbl">Facturas emitidas</div></div>
+      <div class="stat reveal"><div class="num" data-count="340">0</div><div class="lbl">Empresas activas</div></div>
+      <div class="stat reveal"><div class="num" data-count="99.7" data-suffix="%">0</div><div class="lbl">Uptime de la plataforma</div></div>
+      <div class="stat reveal"><div class="num">&lt;<span data-count="2">0</span><span class="suf">h</span></div><div class="lbl">Tiempo de respuesta soporte</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOGOS ============ -->
+<section class="logos">
+  <div class="wrap">
+    <p class="lbl reveal">Usado por empresas en todo Colombia</p>
+    <div class="logo-row reveal">
+      <div class="brand"><svg width="26" height="26" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="#0D4A2F" stroke-width="2.4"/><path d="M16 8v16M8 16h16" stroke="#0D4A2F" stroke-width="2.4"/></svg><span>Andina</span></div>
+      <div class="brand"><svg width="26" height="26" viewBox="0 0 32 32" fill="none"><rect x="5" y="5" width="22" height="22" rx="6" stroke="#0D4A2F" stroke-width="2.4"/><path d="M11 16l4 4 7-8" stroke="#0D4A2F" stroke-width="2.4" stroke-linecap="round"/></svg><span>Verbena</span></div>
+      <div class="brand"><svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M16 4l12 7v10l-12 7L4 21V11z" stroke="#0D4A2F" stroke-width="2.4" stroke-linejoin="round"/></svg><span>Quindío Co.</span></div>
+      <div class="brand"><svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M6 24V8l10 8 10-8v16" stroke="#0D4A2F" stroke-width="2.4" stroke-linejoin="round"/></svg><span>Cumbre</span></div>
+      <div class="brand"><svg width="26" height="26" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="12" stroke="#0D4A2F" stroke-width="2.4"/><circle cx="16" cy="16" r="4.5" fill="#0D4A2F"/></svg><span>Solar</span></div>
+      <div class="brand"><svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M5 27L16 5l11 22" stroke="#0D4A2F" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 27L16 15l6 12" stroke="#0D4A2F" stroke-width="2.4" stroke-linejoin="round"/></svg><span>Macondo</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="block features" id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Características</span>
+      <h2>Todo lo que necesitas para facturar. Nada que no.</h2>
+      <p>Construido para negocios colombianos reales — desde el restaurante de la esquina hasta el equipo de desarrollo que necesita una API confiable.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card reveal">
+        <div class="feat-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 13 9 20 9"></polyline><path d="M19 4l-2 16H7L5 4z"></path><path d="M9 13l2 2 4-4"></path></svg>
+        </div>
+        <h3>Emite en segundos</h3>
+        <p>El XML UBL 2.1 se genera automáticamente, se firma digitalmente y se envía a la DIAN en tiempo real. Tú solo escribes el monto.</p>
+        <span class="feat-tag">XML UBL 2.1 · firma digital</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+        </div>
+        <h3>Dashboard completo</h3>
+        <p>Historial de facturas, clientes, productos y reportes. Filtra, exporta y consulta el estado DIAN de cada documento, todo en un solo lugar.</p>
+        <span class="feat-tag">Clientes · productos · reportes</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+        </div>
+        <h3>API para desarrolladores</h3>
+        <p>Integra la facturación electrónica directamente en tu propio sistema con nuestra REST API documentada, webhooks y entorno de pruebas.</p>
+        <span class="feat-tag">REST · webhooks · sandbox</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STEPS ============ -->
+<section class="block steps" id="steps">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">Cómo funciona</span>
+      <h2>De cero a facturando en menos de 10 minutos</h2>
+    </div>
+    <div class="step-grid">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <h3>Registra tu empresa</h3>
+        <p>Ingresa tu NIT y los datos de habilitación DIAN. Te guiamos paso a paso por el proceso, sin formularios eternos.</p>
+        <span class="time">⏱ 5 minutos</span>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">2</div>
+        <h3>Crea y emite tu factura</h3>
+        <p>Selecciona el cliente, agrega los ítems y emite. El documento se firma y se envía a la DIAN automáticamente.</p>
+        <span class="time">⏱ 30 segundos</span>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">3</div>
+        <h3>Tu cliente la recibe</h3>
+        <p>El PDF y el XML llegan al correo de tu cliente al instante. Con CUFE, código QR y validez legal completa.</p>
+        <span class="time">⚡ Automático</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="block pricing" id="pricing">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">Precios</span>
+      <h2>Precios honestos. Más bajos que la competencia.</h2>
+      <p>Sin costos de instalación ni letra pequeña. Cambia o cancela tu plan cuando quieras.</p>
+    </div>
+    <div class="toggle-wrap reveal">
+      <span class="active" id="lblMonthly">Mensual</span>
+      <button class="toggle" id="toggle" aria-label="Cambiar facturación"><span class="knob"></span></button>
+      <span id="lblAnnual">Anual <span class="save-tag">−20%</span></span>
+    </div>
+    <div class="price-grid">
+      <!-- Básico -->
+      <div class="plan reveal">
+        <div class="pname">Básico</div>
+        <div class="pdesc">Para profesionales independientes que empiezan a facturar.</div>
+        <div class="pprice"><span class="cur">$</span><span class="val" data-m="49.000" data-a="39.200">49.000</span><span class="per">COP/mes</span></div>
+        <div class="pbill" data-bill>Facturación mensual</div>
+        <a href="#" class="btn btn-ghost-dark">Empezar gratis</a>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Hasta 50 facturas / mes</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>1 empresa</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Dashboard completo</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Soporte por email</li>
+        </ul>
+      </div>
+      <!-- Pro -->
+      <div class="plan featured reveal">
+        <span class="pop">★ Más popular</span>
+        <div class="pname">Pro</div>
+        <div class="pdesc">Para negocios en crecimiento que facturan todos los días.</div>
+        <div class="pprice"><span class="cur">$</span><span class="val" data-m="99.000" data-a="79.200">99.000</span><span class="per">COP/mes</span></div>
+        <div class="pbill" data-bill>Facturación mensual</div>
+        <a href="#" class="btn btn-primary">Empezar gratis</a>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Facturas ilimitadas</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Hasta 3 empresas</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Notas crédito y débito</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Soporte por WhatsApp</li>
+        </ul>
+      </div>
+      <!-- Empresa -->
+      <div class="plan reveal">
+        <div class="pname">Empresa</div>
+        <div class="pdesc">Para equipos y desarrolladores que integran facturación.</div>
+        <div class="pprice"><span class="cur">$</span><span class="val" data-m="249.000" data-a="199.200">249.000</span><span class="per">COP/mes</span></div>
+        <div class="pbill" data-bill>Facturación mensual</div>
+        <a href="#" class="btn btn-ghost-dark">Hablar con ventas</a>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Todo ilimitado</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Acceso completo a la API</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Empresas ilimitadas</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Soporte dedicado</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="block faq" id="faq">
+  <div class="wrap">
+    <div class="faq-grid">
+      <div class="sec-head reveal" style="margin-bottom:0;">
+        <span class="eyebrow">Preguntas frecuentes</span>
+        <h2>Lo que todos preguntan</h2>
+        <p>¿No encuentras tu respuesta? Escríbenos por WhatsApp y te contestamos en menos de 2 horas.</p>
+      </div>
+      <div class="faq-list reveal">
+        <div class="faq-item">
+          <button class="faq-q">¿Necesito ser Proveedor Tecnológico para usar Emite?<span class="ico"></span></button>
+          <div class="faq-a"><p>No. Emite ya está habilitado por la DIAN como Proveedor Tecnológico. Tú solo necesitas tener tu empresa registrada y nosotros nos encargamos de toda la parte técnica de la facturación electrónica.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">¿Cómo es el proceso de habilitación con DIAN?<span class="ico"></span></button>
+          <div class="faq-a"><p>Te guiamos paso a paso dentro de la plataforma. Cargas tus datos, generamos el set de pruebas que exige la DIAN y, una vez aprobado, quedas habilitado para facturar en producción. La mayoría de empresas lo completa el mismo día.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">¿Puedo facturar el mismo día que me registro?<span class="ico"></span></button>
+          <div class="faq-a"><p>En la mayoría de los casos, sí. Si tu empresa ya cuenta con resolución de facturación vigente, puedes empezar a emitir en minutos. Si necesitas habilitarte desde cero, el proceso de pruebas con la DIAN suele tomar unas pocas horas.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">¿Qué pasa si la DIAN rechaza una factura?<span class="ico"></span></button>
+          <div class="faq-a"><p>Te avisamos al instante con el motivo exacto del rechazo, en lenguaje claro. Corriges el dato señalado y la reenvías con un clic. Nuestras validaciones previas evitan la gran mayoría de los rechazos antes de que ocurran.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">¿Tienen API para integrar con mi propio sistema?<span class="ico"></span></button>
+          <div class="faq-a"><p>Sí. El plan Empresa incluye acceso completo a nuestra REST API, con webhooks, llaves de prueba y un entorno sandbox para que integres la facturación en tu software sin afectar tus datos reales.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">¿Puedo cancelar en cualquier momento?<span class="ico"></span></button>
+          <div class="faq-a"><p>Claro. No hay contratos de permanencia ni penalidades. Cancelas desde el panel cuando quieras y conservas el acceso a tu historial de documentos. Empezar es gratis durante 14 días, sin tarjeta de crédito.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="block final">
+  <div class="wrap final-inner">
+    <h2 class="reveal">Tu próxima factura<br />puede salir en <span class="accent">segundos.</span></h2>
+    <p class="reveal">Únete a las 340 empresas colombianas que ya facturan sin complicaciones.</p>
+    <a href="#" class="btn btn-primary reveal">Empezar ahora — gratis por 14 días</a>
+    <div class="final-note reveal">Sin tarjeta de crédito · Cancela cuando quieras</div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#" class="logo">Emite<span class="dot"></span></a>
+        <p>Factura electrónica DIAN sin complicaciones, para los negocios reales de Colombia.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Producto</h4>
+        <a href="#features">Características</a>
+        <a href="Emite - Precios.html">Precios</a>
+        <a href="#">API & Docs</a>
+        <a href="#">Estado del servicio</a>
+      </div>
+      <div class="foot-col">
+        <h4>Empresa</h4>
+        <a href="#">Sobre Emite</a>
+        <a href="#">Blog</a>
+        <a href="#">Clientes</a>
+        <a href="#">Contacto</a>
+      </div>
+      <div class="foot-col">
+        <h4>Legal</h4>
+        <a href="#">Términos</a>
+        <a href="#">Privacidad</a>
+        <a href="#">Habilitación DIAN</a>
+        <a href="#">Tratamiento de datos</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div class="made">Hecho en Colombia 🇨🇴 · Bogotá</div>
+      <div class="socials">
+        <a href="#" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.66l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.5 8h4V24h-4V8zm7.5 0h3.8v2.2h.05c.53-1 1.83-2.2 3.77-2.2 4.03 0 4.78 2.65 4.78 6.1V24h-4v-7.1c0-1.7-.03-3.9-2.38-3.9-2.38 0-2.75 1.86-2.75 3.78V24h-4V8z"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 01-1.38-.9 3.7 3.7 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zm0 3.5a6.34 6.34 0 100 12.68 6.34 6.34 0 000-12.68zm0 10.46a4.12 4.12 0 110-8.24 4.12 4.12 0 010 8.24zm6.6-10.7a1.48 1.48 0 11-2.96 0 1.48 1.48 0 012.96 0z"/></svg></a>
+      </div>
+    </div>
+    <div class="copy" style="margin-top:24px;">© 2026 Emite SAS. Todos los derechos reservados. NIT 901.xxx.xxx-x</div>
+  </div>
+</footer>
+
+<script>
+  // ---------- Navbar solid on scroll ----------
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('solid', window.scrollY > 30);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ---------- Mobile menu ----------
+  const burger = document.getElementById('burger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  burger.addEventListener('click', () => mobileMenu.classList.toggle('show'));
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('show')));
+
+  // ---------- Reveal on scroll (staggered) ----------
+  const revObserver = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        const siblings = [...e.target.parentElement.querySelectorAll(':scope > .reveal')];
+        const idx = siblings.indexOf(e.target);
+        e.target.style.transitionDelay = Math.max(0, idx) * 90 + 'ms';
+        e.target.classList.add('in');
+        revObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => revObserver.observe(el));
+
+  // ---------- Animated counters ----------
+  const fmt = (n, dec) => {
+    if (dec > 0) return n.toFixed(dec).replace('.', ',');
+    return Math.round(n).toLocaleString('es-CO');
+  };
+  const countObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const target = parseFloat(el.dataset.count);
+      const suffix = el.dataset.suffix || '';
+      const dec = (el.dataset.count.indexOf('.') > -1) ? 1 : 0;
+      const dur = 1600;
+      const t0 = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.firstChild ? null : null;
+        el.childNodes[0].nodeValue = fmt(target * eased, dec) + (p === 1 ? suffix : (suffix && p > 0.6 ? suffix : ''));
+        if (p < 1) requestAnimationFrame(tick);
+        else el.childNodes[0].nodeValue = fmt(target, dec) + suffix;
+      };
+      requestAnimationFrame(tick);
+      countObserver.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('[data-count]').forEach(el => countObserver.observe(el));
+
+  // ---------- FAQ accordion ----------
+  document.querySelectorAll('.faq-item').forEach(item => {
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    q.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(o => {
+        o.classList.remove('open');
+        o.querySelector('.faq-a').style.maxHeight = null;
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+
+  // ---------- Pricing toggle ----------
+  const toggle = document.getElementById('toggle');
+  const lblMonthly = document.getElementById('lblMonthly');
+  const lblAnnual = document.getElementById('lblAnnual');
+  let annual = false;
+  toggle.addEventListener('click', () => {
+    annual = !annual;
+    toggle.classList.toggle('annual', annual);
+    lblMonthly.classList.toggle('active', !annual);
+    lblAnnual.classList.toggle('active', annual);
+    document.querySelectorAll('.plan').forEach(plan => {
+      const val = plan.querySelector('.val');
+      const bill = plan.querySelector('[data-bill]');
+      val.textContent = annual ? val.dataset.a : val.dataset.m;
+      bill.textContent = annual ? 'Equivalente mensual · facturado anual' : 'Facturación mensual';
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+footer { background: var(--ink); color: var(--on-dark-muted); padding: 72px 0 36px; }
+.foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; padding-bottom: 48px; border-bottom: 1px solid rgba(237,231,215,.1); }
+.foot-brand .logo { margin-bottom: 16px; }
+.foot-brand p { font-size: 14.5px; max-width: 270px; line-height: 1.6; }
+.foot-col h4 { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--on-dark); margin-bottom: 18px; font-weight: 500; }
+.foot-col a { display: block; font-size: 14.5px; margin-bottom: 12px; transition: color .2s; }
+.foot-col a:hover { color: var(--gold); }
+.foot-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 28px; gap: 20px; flex-wrap: wrap; }
+.foot-bottom .made { font-size: 13.5px; }
+.socials { display: flex; gap: 12px; }
+.socials a { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(237,231,215,.18); display: grid; place-items: center; transition: .25s; }
+.socials a:hover { border-color: var(--gold); background: rgba(230,178,60,.08); }
+.socials svg { width: 16px; height: 16px; fill: var(--on-dark-muted); transition: fill .25s; }
+.socials a:hover svg { fill: var(--gold); }
+.copy { font-size: 13px; margin-top: 24px; }
+
+@media (max-width: 980px) {
+  .foot-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+}
+@media (max-width: 760px) {
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 420px) {
+  .foot-grid { grid-template-columns: 1fr; }
+}

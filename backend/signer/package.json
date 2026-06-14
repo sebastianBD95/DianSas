@@ -1,0 +1,14 @@
+{
+  "name": "signer",
+  "version": "1.0.0",
+  "description": "XAdES-BES XML signer sidecar for Emite",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.0",
+    "xmldsigjs": "^2.5.0",
+    "@xmldom/xmldom": "^0.9.0"
+  }
+}
